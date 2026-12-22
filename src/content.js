@@ -27,7 +27,7 @@
       session.complete = complete;
       await chrome.storage.local.set({ [session.key]: session });
     } catch (error) {
-      console.warn('[Check-in para Meet]', error);
+      console.warn('[Meet Check-in Check-out]', error);
     } finally {
       busy = false;
     }

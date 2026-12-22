@@ -1,4 +1,4 @@
-# Check-in para Meet
+# Meet Check-in Check-out
 
 Extensão do Chrome que registra quem entrou em uma reunião do Google Meet, a que
 horas, quando saiu e por quanto tempo ficou, e exporta a lista em CSV.
