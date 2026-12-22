@@ -5,13 +5,10 @@ const PENDING = 'pending:';
 // Precisa passar de 1 min, o ritmo dos timers em abas em segundo plano.
 const END_MINUTES = 1.5;
 
-async function showPanelWarning(tabId, visible) {
+async function showWarning(tabId, warning) {
   await chrome.action.setBadgeBackgroundColor({ tabId, color: '#b3261e' });
-  await chrome.action.setBadgeText({ tabId, text: visible ? '!' : '' });
-  await chrome.action.setTitle({
-    tabId,
-    title: visible ? 'Abra o painel Pessoas no Meet para registrar as saídas' : chrome.runtime.getManifest().name,
-  });
+  await chrome.action.setBadgeText({ tabId, text: warning ? '!' : '' });
+  await chrome.action.setTitle({ tabId, title: warning || chrome.runtime.getManifest().name });
 }
 
 async function exportPending(pendingKey) {
@@ -37,12 +34,23 @@ chrome.runtime.onMessage.addListener((message, sender) => {
     chrome.alarms.create(pendingKey, { delayInMinutes: END_MINUTES });
     chrome.storage.local.set({ [pendingKey]: true });
   }
+  let warning = '';
+  if (message.type === 'consent-needed') warning = 'Clique para ativar o registro de presença';
+  if (message.type === 'reading' && !message.panelOpen) {
+    warning = 'Abra o painel Pessoas no Meet para registrar as saídas';
+  }
   // A aba pode ter fechado enquanto a mensagem chegava.
-  showPanelWarning(tabId, message.type === 'reading' && !message.panelOpen).catch(() => {});
+  showWarning(tabId, warning).catch(() => {});
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name.startsWith(PENDING)) return exportPending(alarm.name);
+});
+
+// Nada é registrado antes do aceite; ao instalar, ele é apresentado em uma aba.
+chrome.runtime.onInstalled.addListener(async () => {
+  const { consentAt } = await chrome.storage.local.get('consentAt');
+  if (!consentAt) await chrome.tabs.create({ url: chrome.runtime.getURL('src/popup.html') });
 });
 
 // O Chrome foi fechado antes de o alarme disparar.

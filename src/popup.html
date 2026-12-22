@@ -2,21 +2,35 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <title>Meet Check-in Check-out</title>
+    <title>Check-in Check-out for Google Meet™</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header>
-      <h1>Presença</h1>
-      <select id="sessions" aria-label="Reunião"></select>
-    </header>
-    <p id="status" role="status"></p>
-    <ul id="people"></ul>
-    <footer>
-      <button id="export" class="primary">Exportar CSV</button>
-      <button id="delete">Apagar lista</button>
-    </footer>
-    <label><input type="checkbox" id="auto-csv" /> Baixar o CSV quando a reunião terminar</label>
+    <main id="consent" hidden>
+      <h1>Ativar o registro de presença</h1>
+      <p>Quando você estiver em uma reunião do Google Meet, a extensão vai registrar:</p>
+      <ul>
+        <li>o nome exibido de cada participante e o identificador que o Meet dá a ele;</li>
+        <li>os horários de entrada e saída;</li>
+        <li>o código da reunião.</li>
+      </ul>
+      <p>Isso serve só para montar sua lista de presença. Os dados ficam neste navegador e no CSV que ele baixa. Nada é enviado a servidores.</p>
+      <p>Avise os participantes de que a presença será registrada.</p>
+      <button id="accept" class="primary">Concordar e ativar</button>
+    </main>
+    <main id="attendance" hidden>
+      <header>
+        <h1>Presença</h1>
+        <select id="sessions" aria-label="Reunião"></select>
+      </header>
+      <p id="status" role="status"></p>
+      <ul id="people"></ul>
+      <footer>
+        <button id="export" class="primary">Exportar CSV</button>
+        <button id="delete">Apagar lista</button>
+      </footer>
+      <label><input type="checkbox" id="auto-csv" /> Baixar o CSV quando a reunião terminar</label>
+    </main>
     <script src="attendance.js"></script>
     <script src="popup.js"></script>
   </body>

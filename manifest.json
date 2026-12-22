@@ -1,11 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "Meet Check-in Check-out",
-  "version": "0.2.0",
+  "name": "Check-in Check-out for Google Meet™",
+  "short_name": "Check-in Check-out",
+  "version": "0.3.0",
   "description": "Registra a presença nas suas reuniões do Google Meet e exporta em CSV. Os dados ficam no seu navegador.",
-  "permissions": ["storage", "unlimitedStorage", "alarms", "downloads"],
+  "permissions": ["storage", "alarms", "downloads"],
   "background": { "service_worker": "src/background.js" },
-  "action": { "default_title": "Meet Check-in Check-out", "default_popup": "src/popup.html" },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "Check-in Check-out for Google Meet™",
+    "default_popup": "src/popup.html",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
   "content_scripts": [
     {
       "matches": ["https://meet.google.com/*"],

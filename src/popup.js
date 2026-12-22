@@ -42,6 +42,8 @@ function renderPerson(session, person, live) {
 
 async function render() {
   const all = await chrome.storage.local.get(null);
+  $('consent').hidden = !!all.consentAt;
+  $('attendance').hidden = !all.consentAt;
   sessions = Object.keys(all)
     .filter((k) => k.startsWith(Attendance.PREFIX))
     .map((k) => all[k])
@@ -64,6 +66,10 @@ async function render() {
   $('delete').disabled = !session || live;
   $('delete').title = live ? 'Disponível depois que a reunião terminar' : '';
 }
+
+$('accept').addEventListener('click', () => {
+  chrome.storage.local.set({ consentAt: Date.now() });
+});
 
 $('sessions').addEventListener('change', (event) => {
   selectedKey = event.target.value;

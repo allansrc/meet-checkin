@@ -19,6 +19,8 @@
     if (busy) return;
     busy = true;
     try {
+      const { consentAt } = await chrome.storage.local.get('consentAt');
+      if (!consentAt) return await chrome.runtime.sendMessage({ type: 'consent-needed' });
       const code = MeetDom.meetingCode(location.pathname);
       const { people, panelOpen, complete } = MeetDom.readParticipants(document);
       if (!code || people.length === 0) {
@@ -34,7 +36,7 @@
       reading = true;
       await chrome.runtime.sendMessage({ type: 'reading', key: session.key, panelOpen });
     } catch (error) {
-      console.warn('[Meet Check-in Check-out]', error);
+      console.warn('[Check-in Check-out]', error);
     } finally {
       busy = false;
     }

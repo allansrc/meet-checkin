@@ -1,6 +1,7 @@
 {
   "name": "meet-checkin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "scripts": { "test": "node --test" }
+  "scripts": { "test": "node --test",
+    "package": "rm -rf dist && mkdir dist && zip -qrX dist/meet-checkin.zip manifest.json src icons -x '*.DS_Store' '*/._*'" }
 }

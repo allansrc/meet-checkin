@@ -1,4 +1,4 @@
-# Meet Check-in Check-out
+# Check-in Check-out for Google Meet™
 
 Extensão do Chrome que registra quem entrou em uma reunião do Google Meet, a que
 horas, quando saiu e por quanto tempo ficou, e exporta a lista em CSV.
@@ -11,7 +11,8 @@ horas, quando saiu e por quanto tempo ficou, e exporta a lista em CSV.
 
 ## Usar
 
-O registro começa sozinho quando você entra na reunião. **Deixe o painel Pessoas
+Na primeira vez, clique em **Concordar e ativar**. Depois disso, o registro começa sozinho
+quando você entra na reunião. **Deixe o painel Pessoas
 aberto**: sem ele, o Meet só expõe quem aparece na grade de vídeo, e a extensão não
 consegue confirmar quem saiu. Clique no ícone da extensão para ver a lista e exportar.
 
@@ -45,8 +46,15 @@ o fim do registro". Quem sumiu com o painel fechado fica como "Saída não confi
 ## Privacidade
 
 Os dados ficam em `chrome.storage.local`, sem envio a servidores. Avise os
-participantes de que a presença está sendo registrada.
+participantes de que a presença está sendo registrada. Veja a [política de privacidade](PRIVACY.md).
 
 ## Testes
 
 `npm test` (Node 18 ou mais recente, sem dependências).
+
+## Publicar
+
+`npm run package` gera `dist/meet-checkin.zip`. Os textos e imagens da Chrome Web Store
+estão em `store/`.
+
+Google Meet is a trademark of Google LLC. Este projeto não é afiliado ao Google.
