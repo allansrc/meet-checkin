@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Check-in para Meet",
+  "version": "0.1.0",
+  "description": "Registra a presença nas suas reuniões do Google Meet e exporta em CSV. Os dados ficam no seu navegador.",
+  "permissions": ["storage", "unlimitedStorage"],
+  "action": { "default_title": "Check-in para Meet", "default_popup": "src/popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://meet.google.com/*"],
+      "js": ["src/attendance.js", "src/meet-dom.js", "src/content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

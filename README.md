@@ -1,0 +1,32 @@
+# Check-in para Meet
+
+Extensão do Chrome que registra quem entrou em uma reunião do Google Meet, a que
+horas e por quanto tempo, e exporta a lista em CSV.
+
+## Instalar
+
+1. Abra `chrome://extensions` e ative o **Modo do desenvolvedor**.
+2. Clique em **Carregar sem compactação** e escolha esta pasta.
+3. Recarregue as abas do Meet que já estavam abertas.
+
+## Usar
+
+O registro começa sozinho quando você entra na reunião. **Deixe o painel Pessoas
+aberto**: sem ele, o Meet só expõe quem aparece na grade de vídeo, e a extensão não
+consegue saber quem saiu. Clique no ícone da extensão para ver a lista e exportar.
+
+## Limites
+
+- Só registra enquanto você está na reunião, a partir da sua entrada.
+- Pessoas são identificadas pelo nome exibido no Meet, não pelo e-mail.
+- Em reuniões grandes, o painel pode não carregar todos de uma vez.
+- O Meet pode mudar seu HTML sem aviso. Os seletores estão em `src/meet-dom.js`.
+
+## Privacidade
+
+Os dados ficam em `chrome.storage.local`, sem envio a servidores. Avise os
+participantes de que a presença está sendo registrada.
+
+## Testes
+
+`npm test` (Node 18 ou mais recente, sem dependências).
