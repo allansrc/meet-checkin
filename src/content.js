@@ -2,6 +2,7 @@
   const TICK_MS = 5000;
   let session = null;
   let busy = false;
+  let reading = false;
 
   async function openSession(code, now) {
     const all = await chrome.storage.local.get(null);
@@ -19,13 +20,19 @@
     busy = true;
     try {
       const code = MeetDom.meetingCode(location.pathname);
-      const { people, complete } = MeetDom.readParticipants(document);
-      if (!code || people.length === 0) return;
+      const { people, panelOpen, complete } = MeetDom.readParticipants(document);
+      if (!code || people.length === 0) {
+        if (reading) await chrome.runtime.sendMessage({ type: 'idle' });
+        reading = false;
+        return;
+      }
       const now = Date.now();
       if (session?.code !== code) session = await openSession(code, now);
       Attendance.update(session, people, complete, now);
       session.complete = complete;
       await chrome.storage.local.set({ [session.key]: session });
+      reading = true;
+      await chrome.runtime.sendMessage({ type: 'reading', key: session.key, panelOpen });
     } catch (error) {
       console.warn('[Meet Check-in Check-out]', error);
     } finally {

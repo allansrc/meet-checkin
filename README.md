@@ -15,6 +15,17 @@ O registro começa sozinho quando você entra na reunião. **Deixe o painel Pess
 aberto**: sem ele, o Meet só expõe quem aparece na grade de vídeo, e a extensão não
 consegue confirmar quem saiu. Clique no ícone da extensão para ver a lista e exportar.
 
+Um **!** vermelho no ícone avisa que o painel Pessoas está fechado. Fixe a extensão na
+barra do Chrome para vê-lo.
+
+## CSV automático
+
+Cerca de um minuto e meio depois que você sai da reunião ou fecha a aba, o CSV é
+baixado na pasta de downloads. Se o Chrome for fechado antes, o download acontece na
+próxima abertura. Voltar à mesma reunião em até 30 minutos continua a lista, e o
+arquivo é substituído pela versão completa. Para desligar, desmarque a opção na janela
+da extensão.
+
 ## Check-out
 
 A saída é registrada com o horário em que a pessoa foi vista pela última vez, cerca

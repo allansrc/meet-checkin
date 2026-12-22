@@ -45,7 +45,8 @@
     }
     // Uma busca digitada no painel filtra a lista, que deixa de ser completa.
     const searching = [...doc.querySelectorAll('input[type="text"], input[type="search"]')].some((i) => i.value);
-    return { people: [...byId.values()], complete: !!doc.querySelector(ITEM) && !searching };
+    const panelOpen = !!doc.querySelector(ITEM);
+    return { people: [...byId.values()], panelOpen, complete: panelOpen && !searching };
   }
 
   root.MeetDom = { meetingCode, readParticipants, clean };

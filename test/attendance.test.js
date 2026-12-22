@@ -88,6 +88,11 @@ test('sem a lista completa, a saída fica não confirmada, mesmo após recarrega
   assert.equal(A.status(s, s.people[1]), 'left');
 });
 
+test('nome do arquivo distingue reuniões do mesmo dia', () => {
+  const s = A.createSession('abc-defg-hij', new Date(2026, 11, 21, 9, 5).getTime());
+  assert.equal(A.fileName(s), 'presenca-abc-defg-hij-2026-12-21-09h05.csv');
+});
+
 test('CSV escapa separadores e fórmulas', () => {
   const s = A.createSession('x', 0);
   A.update(s, [{ id: '1', name: '=HYPERLINK("a";"b")' }, { id: '2', name: 'Silva; Rui' }], true, 0);

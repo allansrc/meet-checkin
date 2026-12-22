@@ -58,6 +58,7 @@ async function render() {
   const status = statusText(session);
   if ($('status').textContent !== status) $('status').textContent = status;
   $('people').replaceChildren(...(session?.people ?? []).map((p) => renderPerson(session, p, live)));
+  $('auto-csv').checked = all.autoCsv ?? true;
   $('export').disabled = !session;
   // A lista em andamento seria regravada em segundos pela aba do Meet.
   $('delete').disabled = !session || live;
@@ -72,11 +73,14 @@ $('sessions').addEventListener('change', (event) => {
 $('export').addEventListener('click', () => {
   const session = selected();
   const link = document.createElement('a');
-  const day = new Date(session.startedAt).toLocaleDateString('sv-SE');
   link.href = URL.createObjectURL(new Blob([Attendance.toCsv(session, isLive(session))], { type: 'text/csv;charset=utf-8' }));
-  link.download = `presenca-${session.code}-${day}.csv`;
+  link.download = Attendance.fileName(session);
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+
+$('auto-csv').addEventListener('change', (event) => {
+  chrome.storage.local.set({ autoCsv: event.target.checked });
 });
 
 $('delete').addEventListener('click', async () => {

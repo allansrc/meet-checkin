@@ -93,7 +93,12 @@
     return '\uFEFF' + [header, ...rows].map((r) => r.map(csvCell).join(';')).join('\r\n') + '\r\n';
   }
 
-  const api = { PREFIX, createSession, findResumable, closeOpenIntervals, update, status, minutes, toCsv };
+  function fileName(session) {
+    const start = new Date(session.startedAt).toLocaleString('sv-SE').slice(0, 16).replace(' ', '-').replace(':', 'h');
+    return `presenca-${session.code}-${start}.csv`;
+  }
+
+  const api = { PREFIX, createSession, findResumable, closeOpenIntervals, update, status, minutes, toCsv, fileName };
   root.Attendance = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);
