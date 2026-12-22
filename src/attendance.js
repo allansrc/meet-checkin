@@ -16,7 +16,7 @@
       .sort((a, b) => b.updatedAt - a.updatedAt)[0];
   }
 
-  function markLeft(person) {
+  function closeInterval(person) {
     if (!person.present) return;
     person.totalMs += person.lastSeen - person.since;
     person.present = false;
@@ -24,7 +24,7 @@
 
   // Encerra os intervalos abertos, para não contar o tempo sem observação.
   function closeOpenIntervals(session) {
-    session.people.forEach(markLeft);
+    session.people.forEach(closeInterval);
   }
 
   // `complete` indica que `seen` é a lista inteira. Só então ausência é saída:
@@ -36,7 +36,7 @@
         // Quem sai e volta recebe outro id; homônimos simultâneos ficam separados.
         session.people.find((p) => !p.present && p.name === name);
       if (!person) {
-        person = { name, ids: [], firstSeen: now, lastSeen: now, since: now, totalMs: 0, present: true };
+        person = { name, ids: [], firstSeen: now, lastSeen: now, since: now, totalMs: 0, present: true, leftAt: null };
         session.people.push(person);
       }
       if (!person.ids.includes(id)) person.ids.push(id);
@@ -46,11 +46,23 @@
       }
       person.name = name;
       person.lastSeen = now;
+      person.leftAt = null;
     }
     if (complete) {
-      session.people.filter((p) => now - p.lastSeen >= LEAVE_GRACE_MS).forEach(markLeft);
+      for (const person of session.people) {
+        if (now - person.lastSeen < LEAVE_GRACE_MS) continue;
+        closeInterval(person);
+        person.leftAt = person.lastSeen;
+      }
     }
     session.updatedAt = now;
+  }
+
+  // 'left': checkout confirmado. 'present': visto até a última leitura.
+  // 'unknown': sumiu da tela, mas sem a lista completa para confirmar a saída.
+  function status(session, person) {
+    if (person.leftAt) return 'left';
+    return session.updatedAt - person.lastSeen < LEAVE_GRACE_MS ? 'present' : 'unknown';
   }
 
   function minutes(person) {
@@ -66,17 +78,22 @@
   }
 
   // Ponto e vírgula e BOM: abre certo no Excel em português.
-  function toCsv(session) {
+  function toCsv(session, live = false) {
     const date = (ms) => new Date(ms).toLocaleDateString('pt-BR');
     const time = (ms) => new Date(ms).toLocaleTimeString('pt-BR');
-    const rows = session.people.map((p) => [
-      p.name, session.code, date(p.firstSeen), time(p.firstSeen), time(p.lastSeen), minutes(p),
-    ]);
-    const header = ['Nome', 'Reunião', 'Data', 'Entrada', 'Visto por último', 'Minutos'];
+    const rows = session.people.map((p) => {
+      const [exit, situation] = {
+        left: [time(p.leftAt), 'Saiu'],
+        present: live ? ['', 'Na reunião'] : [time(p.lastSeen), 'Presente até o fim do registro'],
+        unknown: ['', `Saída não confirmada (visto por último às ${time(p.lastSeen)})`],
+      }[status(session, p)];
+      return [p.name, session.code, date(p.firstSeen), time(p.firstSeen), exit, minutes(p), situation];
+    });
+    const header = ['Nome', 'Reunião', 'Data', 'Entrada', 'Saída', 'Minutos', 'Situação'];
     return '\uFEFF' + [header, ...rows].map((r) => r.map(csvCell).join(';')).join('\r\n') + '\r\n';
   }
 
-  const api = { PREFIX, createSession, findResumable, closeOpenIntervals, update, minutes, toCsv };
+  const api = { PREFIX, createSession, findResumable, closeOpenIntervals, update, status, minutes, toCsv };
   root.Attendance = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);

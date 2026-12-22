@@ -22,16 +22,20 @@ function statusText(session) {
   if (!isLive(session)) return count;
   return session.complete
     ? `Registrando agora: ${count}`
-    : `Registrando agora: ${count}. Abra o painel Pessoas no Meet para captar todos e detectar saídas.`;
+    : `Registrando agora: ${count}. Abra o painel Pessoas no Meet para captar todos e registrar as saídas.`;
 }
 
-function renderPerson(person, live) {
+function renderPerson(session, person, live) {
   const li = document.createElement('li');
-  const seen = live && person.present ? 'na reunião' : `visto por último às ${time(person.lastSeen)}`;
+  const exit = {
+    left: `saiu às ${time(person.leftAt)}`,
+    present: live ? 'na reunião' : `presente até o fim (${time(person.lastSeen)})`,
+    unknown: `saída não confirmada, visto às ${time(person.lastSeen)}`,
+  }[Attendance.status(session, person)];
   li.append(
     element('span', person.name),
     element('span', `${Attendance.minutes(person)} min`, 'minutes'),
-    element('small', `Entrou às ${time(person.firstSeen)}, ${seen}`),
+    element('small', `Entrou às ${time(person.firstSeen)}, ${exit}`),
   );
   return li;
 }
@@ -53,7 +57,7 @@ async function render() {
   }));
   const status = statusText(session);
   if ($('status').textContent !== status) $('status').textContent = status;
-  $('people').replaceChildren(...(session?.people ?? []).map((p) => renderPerson(p, live)));
+  $('people').replaceChildren(...(session?.people ?? []).map((p) => renderPerson(session, p, live)));
   $('export').disabled = !session;
   // A lista em andamento seria regravada em segundos pela aba do Meet.
   $('delete').disabled = !session || live;
@@ -69,7 +73,7 @@ $('export').addEventListener('click', () => {
   const session = selected();
   const link = document.createElement('a');
   const day = new Date(session.startedAt).toLocaleDateString('sv-SE');
-  link.href = URL.createObjectURL(new Blob([Attendance.toCsv(session)], { type: 'text/csv;charset=utf-8' }));
+  link.href = URL.createObjectURL(new Blob([Attendance.toCsv(session, isLive(session))], { type: 'text/csv;charset=utf-8' }));
   link.download = `presenca-${session.code}-${day}.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);

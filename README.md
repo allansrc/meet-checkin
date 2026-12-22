@@ -1,7 +1,7 @@
 # Check-in para Meet
 
 Extensão do Chrome que registra quem entrou em uma reunião do Google Meet, a que
-horas e por quanto tempo, e exporta a lista em CSV.
+horas, quando saiu e por quanto tempo ficou, e exporta a lista em CSV.
 
 ## Instalar
 
@@ -13,7 +13,16 @@ horas e por quanto tempo, e exporta a lista em CSV.
 
 O registro começa sozinho quando você entra na reunião. **Deixe o painel Pessoas
 aberto**: sem ele, o Meet só expõe quem aparece na grade de vídeo, e a extensão não
-consegue saber quem saiu. Clique no ícone da extensão para ver a lista e exportar.
+consegue confirmar quem saiu. Clique no ícone da extensão para ver a lista e exportar.
+
+## Check-out
+
+A saída é registrada com o horário em que a pessoa foi vista pela última vez, cerca
+de 15 segundos depois de ela sumir da lista. Se ela voltar, o check-out é desfeito, a
+ausência não conta nos minutos e vale o horário da última saída.
+
+Quem estava presente quando você saiu recebe esse horário, com a situação "Presente até
+o fim do registro". Quem sumiu com o painel fechado fica como "Saída não confirmada".
 
 ## Limites
 

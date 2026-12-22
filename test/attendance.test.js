@@ -54,6 +54,40 @@ test('retoma a sessão recente da mesma sala', () => {
   assert.equal(A.findResumable([s], 'y', 0), undefined);
 });
 
+test('faz o checkout com o horário em que a pessoa foi vista por último', () => {
+  const s = A.createSession('x', 1);
+  A.update(s, [ana, bia], true, 1);
+  A.update(s, [ana, bia], true, 5 * MIN);
+  A.update(s, [ana], true, 6 * MIN);
+  assert.equal(s.people[1].leftAt, 5 * MIN);
+  assert.deepEqual(s.people.map((p) => A.status(s, p)), ['present', 'left']);
+  const csv = A.toCsv(s);
+  assert.match(csv, /Ana;.*;Presente até o fim do registro/);
+  assert.match(csv, /Bia;.*;Saiu/);
+  assert.match(A.toCsv(s, true), /Ana;.*;;6;Na reunião/);
+});
+
+test('voltar desfaz o checkout', () => {
+  const s = A.createSession('x', 1);
+  A.update(s, [ana], true, 1);
+  A.update(s, [], true, MIN);
+  assert.equal(A.status(s, s.people[0]), 'left');
+  A.update(s, [ana], true, 2 * MIN);
+  assert.equal(s.people[0].leftAt, null);
+  assert.equal(A.status(s, s.people[0]), 'present');
+});
+
+test('sem a lista completa, a saída fica não confirmada, mesmo após recarregar', () => {
+  const s = A.createSession('x', 1);
+  A.update(s, [ana, bia], true, 1);
+  A.closeOpenIntervals(s);
+  A.update(s, [ana], false, MIN);
+  assert.equal(A.status(s, s.people[1]), 'unknown');
+  assert.match(A.toCsv(s), /Bia;.*;;0;Saída não confirmada/);
+  A.update(s, [ana], true, 2 * MIN);
+  assert.equal(A.status(s, s.people[1]), 'left');
+});
+
 test('CSV escapa separadores e fórmulas', () => {
   const s = A.createSession('x', 0);
   A.update(s, [{ id: '1', name: '=HYPERLINK("a";"b")' }, { id: '2', name: 'Silva; Rui' }], true, 0);
